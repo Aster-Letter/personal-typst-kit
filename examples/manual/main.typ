@@ -1,4 +1,4 @@
-#import "../../lib.typ": manual, themes, theme-with, prerequisites, revision-history, steps, code-block, callout
+#import "../../lib.typ": manual, themes, prerequisites, revision-history, steps, code-block, callout
 
 #let history = revision-history((
   (version: [0.1.0], date: [2026-07-13], summary: [建立安装、配置与验证流程。]),
@@ -15,7 +15,7 @@
     status: [内部预览],
     date: [2026-07],
   ),
-  theme: theme-with(themes.blue, spacing: (leading: 0.68em)),
+  theme: themes.blue,
   options: (
     draft-mode: "hide",
     revision-history: history,
@@ -39,7 +39,7 @@
 )
 
 #code-block(title: [最小导入], language: [Typst])[
-  #raw("#import \"@local/personal-typst-kit:0.1.0\": paper, themes", block: true, lang: "typ")
+  #raw("#import \"@local/personal-typst-kit:0.2.4\": paper, themes", block: true, lang: "typ")
 ]
 
 #callout(kind: "warning")[不要在包内拼接调用项目的图片路径；应由调用方先构造 `path(...)`。]

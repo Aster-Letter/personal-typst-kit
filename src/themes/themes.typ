@@ -111,7 +111,7 @@
   ),
   relaxed: (
     leading: 0.82em,
-    paragraph-gap: 0.82em,
+    paragraph-gap: 1.12em,
     block-gap: 1.1em,
     heading-1-above: 2.2em,
     heading-1-below: 1.15em,
@@ -160,7 +160,8 @@
   ),
   fonts: font-defaults,
   type-scale: type-scale-defaults,
-  spacing: spacing-defaults,
+  // Built-in themes share the relaxed default; explicit overlays still take precedence.
+  spacing: spacing-defaults + densities.relaxed,
   styles: style-defaults,
 )
 

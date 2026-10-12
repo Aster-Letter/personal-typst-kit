@@ -1,18 +1,19 @@
 # 仓库结构索引
 
 状态：当前结构索引
-最后更新：2026-08-19 (Asia/Shanghai)
+最后更新：2026-10-12 (Asia/Shanghai)
 
 ## 根目录与入口
 
 - `lib.typ`：唯一公共门面。
-- `typst.toml`：0.2.3 包元数据和最低编译器版本。
+- `typst.toml`：0.2.4 包元数据和最低编译器版本。
 - `README.md`、`docs/`：中文用户文档、API 指南和模板演进流程。
 
 ## 源码
 
 - `src/foundation/`：验证、主题/草稿上下文、编号、共享 shell。
 - `src/themes/`：主题 schema、五套预设和覆盖函数。
+- 五套内置主题共享宽松正文默认；密度预设仍由主题层负责，profile 不强制覆盖调用方主题。
 - `src/components/`：跨 profile 的通用语义组件。
 - `src/profiles/`：paper、working-paper、book、manual、handout 构造器。
 - `src/extensions/`：working-paper、manual、handout 和 draft 专用能力。
@@ -21,6 +22,7 @@
 
 - `examples/`：五种中性示例与主题画廊。
 - `tests/`：公共入口、正文密度视觉回归、非法配置和本地包导入测试。
+- `tests/default-density.typ`：五类 profile 的默认正文参数与 normal、compact、自定义覆盖检查，通过编译输入选择场景。
 - `scripts/`：安装、字体检查、编译、视觉渲染和参数化消费者冒烟脚本。
 - `.github/workflows/`：Windows/Linux 自动验证。
 

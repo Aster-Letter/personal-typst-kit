@@ -42,6 +42,19 @@ foreach ($Fixture in $Valid) {
   if ($LASTEXITCODE -ne 0) { throw "HTML compile failed: $Fixture" }
 }
 
+# Check every profile's omitted-theme default and the explicit density escape hatches.
+foreach ($Profile in @('paper', 'working-paper', 'book', 'manual', 'handout')) {
+  $Densities = if ($Profile -eq 'handout') { @('default', 'normal', 'compact', 'custom') } else { @('default') }
+  foreach ($Density in $Densities) {
+    $Input = Join-Path $Root 'tests/default-density.typ'
+    $Name = "density-$Profile-$Density"
+    & typst compile --root $Root --input "profile=$Profile" --input "density=$Density" $Input (Join-Path $Build ($Name + '.pdf'))
+    if ($LASTEXITCODE -ne 0) { throw "PDF density check failed: $Profile/$Density" }
+    & typst compile --root $Root --features html --input "profile=$Profile" --input "density=$Density" $Input (Join-Path $Build ($Name + '.html'))
+    if ($LASTEXITCODE -ne 0) { throw "HTML density check failed: $Profile/$Density" }
+  }
+}
+
 $PackagePath = Join-Path $Build 'packages'
 & (Join-Path $PSScriptRoot 'install-local.ps1') -DestinationRoot $PackagePath
 & typst compile --package-path $PackagePath (Join-Path $Root 'tests/package-import.typ') (Join-Path $Build 'package-import.pdf')

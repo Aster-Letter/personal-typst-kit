@@ -19,7 +19,7 @@ bash scripts/install-local.sh
 安装后使用版本化本地包导入：
 
 ```typst
-#import "@local/personal-typst-kit:0.2.3": working-paper, themes, theorem
+#import "@local/personal-typst-kit:0.2.4": working-paper, themes, theorem
 
 #show: working-paper.with(
   meta: (
@@ -44,7 +44,11 @@ bash scripts/install-local.sh
 
 完整 API 见 `docs/API.md`，五类可编译入口见 `examples/`。`paper` 保留随和风格，`working-paper` 提供正式学术结构。真实消费者推动模板演进时，遵循 `docs/TEMPLATE_EVOLUTION.md`。
 
-`working-paper` 默认采用舒展正文；可通过 `densities.compact | normal | relaxed` 同步覆盖正文段距与目录条目间距，并用 `options.front-matter-density` 单独控制封面容量。课程信息使用 `meta.course` 与通用 `meta.extra-lines`，不在公共包中固化学号或院系模型。
+0.2.4 的五套内置主题统一采用宽松正文，覆盖 `paper`、`working-paper`、`book`、`manual` 和 `handout`：行距 `0.82em`、段距 `1.12em`，标题、公式、图表、列表、参考文献与目录条目间距随 `densities.relaxed` 调整。需要较紧凑的正文时，可通过 `theme-with(theme, spacing: densities.normal)` 或 `densities.compact` 显式覆盖；自定义间距仍优先。
+
+`working-paper` 的 `options.front-matter-density` 单独控制封面容量。课程信息使用 `meta.course` 与通用 `meta.extra-lines`，不在公共包中固化学号或院系模型。此次默认变化可能影响分页。
+
+从 0.2.3 升级时，先运行安装脚本生成独立的 0.2.4 本地包，再把项目导入改为 `@local/personal-typst-kit:0.2.4` 并重新编译。旧版包目录保留，消费者文件不会由安装脚本自动修改。
 
 `handout` 的标题区默认使用 `options.title-style: "panel"`；需要更接近传统讲义的紧凑题头时，可切换为 `"compact"`。
 

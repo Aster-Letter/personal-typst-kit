@@ -1,6 +1,6 @@
 # 公共 API
 
-所有稳定能力从 `lib.typ` 或 `@local/personal-typst-kit:0.2.3` 选择性导入。不要直接导入 `src/`。
+所有稳定能力从 `lib.typ` 或 `@local/personal-typst-kit:0.2.4` 选择性导入。不要直接导入 `src/`。
 
 ## Profiles
 
@@ -50,10 +50,14 @@ authors: (
 
 正文密度示例：
 
+0.2.4 将五套内置主题的正文默认统一为 `densities.relaxed`，其中 `leading: 0.82em`、`paragraph-gap: 1.12em`。五类 profile 省略 `theme` 时均采用该节奏；显式传入内置主题时也生效。`densities.normal` 与 `densities.compact` 保留原值，自定义主题不会被 profile 强制覆盖。正文变松会改变部分文档页数；工作论文的独立 `front-matter-density` 仍默认 `normal`。
+
 ```typst
-#import "@local/personal-typst-kit:0.2.3": themes, densities, theme-with
+#import "@local/personal-typst-kit:0.2.4": themes, densities, theme-with
 #let normal-paper = theme-with(themes.academic, spacing: densities.normal)
 ```
+
+已有消费者升级到 0.2.4 后，若省略 `theme` 或直接传入内置主题，会跟随新的默认值。需要较紧凑的正文时，应显式覆盖 `densities.normal` / `densities.compact` 或自己选定的 token；仅关闭消费者的本地宽松开关不保证恢复旧布局。安装新版后仍须更新项目的版本化导入；已安装版本的行为以实际包源码为准。
 
 ## 核心组件
 

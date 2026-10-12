@@ -19,6 +19,17 @@ for fixture in "${valid[@]}"; do
   typst compile --root "$ROOT" --features html "$ROOT/tests/$fixture" "$BUILD/$name.html"
 done
 
+# Check every profile's omitted-theme default and explicit density overlays.
+for profile in paper working-paper book manual handout; do
+  densities=(default)
+  if [[ "$profile" == handout ]]; then densities+=(normal compact custom); fi
+  for density in "${densities[@]}"; do
+    name="density-$profile-$density"
+    typst compile --root "$ROOT" --input "profile=$profile" --input "density=$density" "$ROOT/tests/default-density.typ" "$BUILD/$name.pdf"
+    typst compile --root "$ROOT" --features html --input "profile=$profile" --input "density=$density" "$ROOT/tests/default-density.typ" "$BUILD/$name.html"
+  done
+done
+
 PACKAGE_PATH="$BUILD/packages"
 bash "$ROOT/scripts/install-local.sh" "$PACKAGE_PATH"
 typst compile --package-path "$PACKAGE_PATH" "$ROOT/tests/package-import.typ" "$BUILD/package-import.pdf"
