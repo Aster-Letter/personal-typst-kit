@@ -1,6 +1,6 @@
 #import "../themes/themes.typ": themes
 #import "../foundation/numbering.typ": numbering-presets
-#import "../foundation/config.typ": ensure-dictionary, merge-known, normalize-meta, reject-unknown, require-key, validate-choice
+#import "../foundation/config.typ": ensure-dictionary, merge-known, normalize-meta, reject-unknown, require-key, validate-choice, metadata-string
 #import "../foundation/base.typ": base-style, draft-background, page-footer, page-header, render-bibliography, render-keywords, render-outline
 
 #let author-defaults = (
@@ -82,25 +82,6 @@
   1.16
 } else {
   1
-}
-
-// Extract visible inline text without serializing styles or private link targets.
-#let metadata-string(value) = if type(value) == str {
-  value
-} else if type(value) != content {
-  ""
-} else if value.has("text") and type(value.text) == str {
-  value.text
-} else if value.has("children") {
-  value.children.map(metadata-string).join("")
-} else if value.has("child") {
-  metadata-string(value.child)
-} else if value.has("body") {
-  metadata-string(value.body)
-} else if value.func() in (space, linebreak, parbreak, h) {
-  " "
-} else {
-  ""
 }
 
 #let render-author(author, theme, factor) = align(center)[

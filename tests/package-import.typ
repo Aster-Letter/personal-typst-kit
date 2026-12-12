@@ -1,4 +1,4 @@
-#import "@local/personal-typst-kit:0.3.0": working-paper, themes, theorem, source-equation, callout
+#import "@local/personal-typst-kit:0.3.0": working-paper, themes, theorem, source-equation, callout, literary, stanza, scene-break, epigraph
 #show: working-paper.with(
   meta: (title: [本地包导入测试], authors: ((name: [示例作者]),)),
   theme: themes.academic,

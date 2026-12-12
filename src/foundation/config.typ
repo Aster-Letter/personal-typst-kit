@@ -91,3 +91,22 @@
     result
   }
 }
+
+// Extract visible inline text without serializing styles or private link targets.
+#let metadata-string(value) = if type(value) == str {
+  value
+} else if type(value) != content {
+  ""
+} else if value.has("text") and type(value.text) == str {
+  value.text
+} else if value.has("children") {
+  value.children.map(metadata-string).join("")
+} else if value.has("child") {
+  metadata-string(value.child)
+} else if value.has("body") {
+  metadata-string(value.body)
+} else if value.func() in (space, linebreak, parbreak, h) {
+  " "
+} else {
+  ""
+}

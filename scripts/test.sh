@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
 mkdir -p "$BUILD"
 
-examples=(paper/main.typ working-paper/main.typ book/main.typ manual/main.typ handout/main.typ lesson/student.typ lesson/teacher.typ reading/main.typ themes/teal.typ themes/ink.typ themes/warm.typ themes/blue.typ)
+examples=(paper/main.typ working-paper/main.typ book/main.typ manual/main.typ handout/main.typ lesson/student.typ lesson/teacher.typ reading/main.typ literary/main.typ literary/centered.typ literary/poem.typ themes/teal.typ themes/ink.typ themes/warm.typ themes/blue.typ)
 for example in "${examples[@]}"; do
   name="${example//\//-}"
   name="${name%.typ}"
@@ -21,7 +21,7 @@ for file in "$ROOT"/tests/*.typ; do
 done
 
 # Check every profile's omitted-theme default and explicit density overlays.
-for profile in paper working-paper book manual handout; do
+for profile in paper working-paper book manual handout literary; do
   densities=(default)
   if [[ "$profile" == handout ]]; then densities+=(normal compact custom); fi
   for density in "${densities[@]}"; do

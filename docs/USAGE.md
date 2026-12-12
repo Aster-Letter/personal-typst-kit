@@ -8,7 +8,12 @@
 typst compile --root . examples/lesson/student.typ student.pdf
 typst compile --root . examples/lesson/teacher.typ teacher.pdf
 typst compile --root . examples/reading/main.typ reading.pdf
+typst compile --root . examples/literary/main.typ prose.pdf
+typst compile --root . examples/literary/centered.typ centered.pdf
+typst compile --root . examples/literary/poem.typ poem.pdf
 ```
+
+写散文时，可以把正文放进 [prose.typ](../examples/literary/prose.typ)，由 [main.typ](../examples/literary/main.typ) 设置篇名与署名。两种题头共用同一份正文。写诗时，参照 [poem.typ](../examples/literary/poem.typ) 用 `stanza` 给每个诗节分行。
 
 学生和教师入口共用 [shared.typ](../examples/lesson/shared.typ)。这两个入口各自选择输出版本。对照两份 PDF 时，先检查题目和图形条件是否一致，再检查学生版是否只留下题干、基础图形和作答空间。教师版会补出辅助线和参考答案。
 

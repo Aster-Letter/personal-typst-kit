@@ -54,7 +54,7 @@ def check_layout():
     assert any("跨学科" in s and size == 23 for s, _, size in first), first
     assert any("进阶" in s and size == 14 for s, _, size in first), first
     assert any("注记标题这一行与标题同页" in compact(page) for page in pages)
-    for profile in ("paper", "working-paper", "book", "handout", "manual"):
+    for profile in ("paper", "working-paper", "book", "handout", "manual", "literary"):
         doc = document(f"density-{profile}-default")
         fonts = {s: font for page in doc.pages for s, font, _ in spans(page)}
         for label in ("甲", "常数"):
@@ -64,6 +64,59 @@ def check_layout():
     assert len(pages) == 2 and all("链接样式" not in compact(page) for page in pages)
     strokes = [any(op == b"S" for _, op in p.get_contents().operations) for p in pages]
     assert strokes == [True, False], strokes
+
+
+def positions(page):
+    # Coordinates of horizontal text baselines in PDF points, from the bottom left.
+    result = {}
+
+    def visit(text, cm, tm, font, size):
+        key = "".join(text.split())
+        if key:
+            x = cm[4] + tm[4] * cm[0] + tm[5] * cm[2]
+            y = cm[5] + tm[4] * cm[1] + tm[5] * cm[3]
+            result.setdefault(key, (x, y))
+
+    page.extract_text(visitor_text=visit)
+    return result
+
+
+def check_title_gaps():
+    pages = document("handout-title-gap").pages
+    assert len(pages) == 4
+    gaps = []
+    for page in pages:
+        points = positions(page)
+        gaps.append(points["长短之间"][1] - points["一行副标题"][1])
+    assert all(12 < gap < 21 for gap in gaps), gaps
+    assert abs(gaps[0] - gaps[1]) < 0.1 and abs(gaps[2] - gaps[3]) < 0.1, gaps
+
+
+def check_literary():
+    samples = [document("literary-" + name) for name in ("main", "centered", "poem")]
+    for doc in samples:
+        assert len(doc.pages) == 1 and doc.metadata.author == "南枝"
+        assert abs(float(doc.pages[0].mediabox.width) - 420) < 2
+        assert "DRAFT" not in compact(doc.pages[0])
+    journal, centered, poem = (doc.pages[0] for doc in samples)
+    assert compact(journal) == compact(centered)
+    title_x, title_y = positions(journal)["空白的那一面"]
+    author_x, author_y = positions(journal)["南枝"]
+    assert author_x > title_x + 160 and abs(title_y - author_y) < 0.1
+    assert positions(centered)["南枝"][1] < positions(centered)["空白的那一面"][1]
+    assert compact(poem).endswith("白露，江上")
+    html = (BUILD / "literary-poem.html").read_text("utf-8")
+    assert "白露，江上" in html and html.count("<br>") >= 8
+    assert "·　·　·" in (BUILD / "literary-main.html").read_text("utf-8")
+    multi = document("literary-layout")
+    points = positions(multi.pages[0])
+    assert points["青山白石千帆"][0] > 200
+    assert points["青山白石千帆"][1] < points["渡口杂记"][1]
+    assert len(multi.pages) > 1
+    body = "".join(map(compact, multi.pages))
+    assert re.findall(r"流水记号(\d+)。", body) == list(map(str, range(24)))
+    assert body.endswith("初冬")
+    assert not document("literary-anonymous").metadata.author
 
 
 def check_editions():
@@ -113,6 +166,8 @@ if __name__ == "__main__":
     check_references()
     check_table()
     check_layout()
+    check_title_gaps()
+    check_literary()
     check_editions()
     check_reading()
     print("PDF content and layout checks passed.")

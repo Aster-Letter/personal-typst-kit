@@ -184,6 +184,7 @@
 }
 
 #let page-footer(theme, numbering-style: "1") = context [
+  #set par(first-line-indent: 0pt)
   #set text(size: theme.type-scale.small, fill: theme.colors.muted)
   #h(1fr)
   #counter(page).display(numbering-style)
@@ -191,6 +192,7 @@
 ]
 
 #let page-header(theme, left: none, right: none) = context [
+  #set par(first-line-indent: 0pt)
   #set text(size: theme.type-scale.small, fill: theme.colors.muted)
   #if left != none [#left]
   #h(1fr)

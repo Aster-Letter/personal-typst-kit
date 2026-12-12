@@ -12,6 +12,9 @@ $Examples = @(
   'lesson/student.typ',
   'lesson/teacher.typ',
   'reading/main.typ',
+  'literary/main.typ',
+  'literary/centered.typ',
+  'literary/poem.typ',
   'themes/teal.typ',
   'themes/ink.typ',
   'themes/warm.typ',
@@ -40,7 +43,7 @@ foreach ($Fixture in $Valid) {
 }
 
 # Check every profile's omitted-theme default and the explicit density escape hatches.
-foreach ($Profile in @('paper', 'working-paper', 'book', 'manual', 'handout')) {
+foreach ($Profile in @('paper', 'working-paper', 'book', 'manual', 'handout', 'literary')) {
   $Densities = if ($Profile -eq 'handout') { @('default', 'normal', 'compact', 'custom') } else { @('default') }
   foreach ($Density in $Densities) {
     $Input = Join-Path $Root 'tests/default-density.typ'

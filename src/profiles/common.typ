@@ -64,6 +64,7 @@
   ]
 ]
 
+// Keep title groups independent of the body paragraph gap.
 #let handout-panel-title(meta, theme) = block(
   width: 100%,
   inset: (left: 1.1em, right: 1.1em, top: 1.1em, bottom: 1em),
@@ -71,24 +72,27 @@
   stroke: (left: 4pt + theme.colors.accent),
   radius: theme.spacing.radius,
 )[
-  #set par(first-line-indent: 0em)
+  #set par(first-line-indent: 0em, spacing: 0pt, leading: 0.6em, justify: false)
   #text(font: theme.fonts.heading, size: 9pt, fill: theme.colors.accent, weight: "bold")[LEARNING HANDOUT]
   #v(0.35em)
   #text(font: theme.fonts.heading, size: theme.type-scale.at("handout-panel-title", default: 20pt), weight: "bold")[#meta.title]
   #if meta.subtitle != none [
-    #v(0.45em)
+    #v(theme.spacing.at("handout-subtitle-gap", default: 0.76em))
     #text(size: theme.type-scale.at("handout-panel-subtitle", default: theme.type-scale.body), fill: theme.colors.muted)[#meta.subtitle]
   ]
-  #v(0.65em)
-  #set text(size: 9.5pt)
-  #inline-meta(meta, ("course", "audience", "author", "date"))
+  #let fields = ("course", "audience", "author", "date")
+  #if fields.any(key => meta.at(key) != none) [
+    #v(0.9em)
+    #set text(size: 9.5pt)
+    #inline-meta(meta, fields)
+  ]
 ]
 
 #let handout-compact-title(meta, theme) = block(
   above: 0.4em,
   below: 0.9em,
 )[
-  #set par(first-line-indent: 0em)
+  #set par(first-line-indent: 0em, spacing: 0pt, leading: 0.6em, justify: false)
   #text(
     font: theme.fonts.heading,
     size: theme.type-scale.at("handout-compact-title", default: 19pt),
@@ -96,10 +100,10 @@
     fill: theme.colors.accent,
   )[#meta.title]
   #if meta.subtitle != none [
-    #v(0.35em)
+    #v(theme.spacing.at("handout-subtitle-gap", default: 0.76em))
     #text(size: theme.type-scale.at("handout-compact-subtitle", default: 10pt), fill: theme.colors.muted)[#meta.subtitle]
   ]
-  #v(0.65em)
+  #v(theme.spacing.at("handout-rule-gap", default: 0.82em))
   #line(length: 100%, stroke: theme.spacing.line-width + theme.colors.line)
 ]
 

@@ -1,8 +1,8 @@
-#import "../lib.typ": paper, working-paper, book, manual, handout, themes, densities, theme-with, callout
+#import "../lib.typ": paper, working-paper, book, manual, handout, literary, themes, densities, theme-with, callout
 
 #let profile = sys.inputs.at("profile", default: "handout")
 #let density = sys.inputs.at("density", default: "default")
-#let constructors = (paper: paper, working-paper: working-paper, book: book, manual: manual, handout: handout)
+#let constructors = (paper: paper, working-paper: working-paper, book: book, manual: manual, handout: handout, literary: literary)
 #assert(constructors.keys().contains(profile), message: "unknown density fixture profile")
 #assert(("default", "normal", "compact", "custom").contains(density), message: "unknown density fixture mode")
 

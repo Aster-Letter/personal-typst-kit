@@ -7,6 +7,7 @@
 - `paper(meta:, theme:, options:)[body]`
 - `working-paper(meta:, theme:, options:)[body]`
 - `book(meta:, theme:, options:)[body]`
+- `literary(meta:, theme:, options:)[body]`
 - `manual(meta:, theme:, options:)[body]`
 - `handout(meta:, theme:, options:)[body]`
 
@@ -16,7 +17,46 @@
 
 所有 profile 都会优先用 `meta.short-title` 作为页眉标题。省略时沿用 `meta.title`。讲义显式设置 `options.cover: false` 时不显示题头，页眉开关独立有效。
 
+讲义题头不继承正文段距。主副标题的间距由 `spacing.handout-subtitle-gap` 控制，紧凑题头的下划线间距由 `spacing.handout-rule-gap` 控制。
+
 通过 `theme-with` 覆盖 `type-scale.title` 和 `subtitle` 时，两种讲义题头都会采用新字号。可用 `handout-panel-title`、`handout-panel-subtitle`、`handout-compact-title`、`handout-compact-subtitle` 分别指定字号。一次调用中具体样式的设置优先。
+
+### 文艺作品
+
+单篇散文、随笔、短篇小说和现代诗可以用 `literary`。默认纸张为 A5，左右页边距各 21mm，上下各 19mm。题头与正文同页，段首默认缩进两个汉字。内置的 `themes.literary` 采用宋体、墨色正文和赭色署名，可替换为其他主题。
+
+```typst
+#import "@local/personal-typst-kit:0.3.0": literary, epigraph, scene-break
+
+#show: literary.with(
+  meta: (title: [渡口], author: [南枝], date: [初冬，江边]),
+)
+
+#epigraph[写给渡船上卖橘子的人]
+
+船还在岸边，船头的橘子已经卖完了。
+
+#scene-break()
+
+回来时，老人的篮子里多了一把湿漉漉的伞。
+```
+
+| 设置 | 效果 |
+| --- | --- |
+| `options.title-style: "journal"` | 默认刊物式。篇名居左，署名居右。行宽不足时，署名另起一行靠右。 |
+| `options.title-style: "centered"` | 居中题签。署名排在篇名和可选副标题下方。 |
+| `meta.author` 或 `meta.authors` | 单个署名或多位署名的数组，例如 `([青山], [白石])`。姓名可用字符串或排版内容。两项都省略时匿名。 |
+| `meta.date` | 在正文末尾右对齐显示日期或写作地点。 |
+| `options.header`、`options.page-numbers` | 页眉默认关闭，页码默认开启。页眉启用后优先使用 `meta.short-title`。 |
+| `options.cover`、`options.toc` | 题头默认显示，可设 `cover: false` 隐藏。目录默认关闭。 |
+
+作品的标题默认不自动编号，草稿模式默认是 `"hide"`。需要按节编号时可传 `options.numbering: "1.1"`。较长的多章书稿可使用带独立封面和前言的 `book`。
+
+- `epigraph(source: ...)[题记]` 排出一则短题记。可省略出处。
+- `scene-break()` 用三个小圆点分隔场景，`marker: [＊]` 可替换分隔符。
+- `stanza([第一行], [第二行], indent: 2em)` 保留分行，每节默认同页排版。比一页长的诗节应加 `breakable: true`。
+
+[刊物式散文](../examples/literary/main.typ)和[居中题签](../examples/literary/centered.typ)共用同一篇正文。[现代诗样张](../examples/literary/poem.typ)展示诗节缩进、题记和篇末落款。
 
 ### Working Paper
 
@@ -45,7 +85,7 @@ authors: (
 
 ## Themes 与编号
 
-- `themes.teal`、`themes.ink`、`themes.warm`、`themes.blue`、`themes.academic`
+- `themes.teal`、`themes.ink`、`themes.warm`、`themes.blue`、`themes.academic`、`themes.literary`
 - `densities.compact`、`densities.normal`、`densities.relaxed`
 - `theme-with(base, colors:, fonts:, type-scale:, spacing:, styles:)`
 - `numbering-presets.cjk-paper`、`chapter`、`decimal`、`roman-outline`
@@ -54,7 +94,7 @@ authors: (
 
 公式优先使用 `fonts.math`，默认是 New Computer Modern Math。中文标签和下标会继续查找 `fonts.body`。更换数学字体时可用 `theme-with(themes.blue, fonts: (math: ("New Computer Modern Math",)))`。
 
-0.2.4 将五套内置主题的正文默认统一为 `densities.relaxed`，其中 `leading: 0.82em`、`paragraph-gap: 1.12em`。五类 profile 省略 `theme` 时均采用该节奏；显式传入内置主题时也生效。`densities.normal` 与 `densities.compact` 保留原值，自定义主题不会被 profile 强制覆盖。正文变松会改变部分文档页数；工作论文的独立 `front-matter-density` 仍默认 `normal`。
+六套内置主题的正文默认使用 `densities.relaxed`，其中 `leading: 0.82em`、`paragraph-gap: 1.12em`。六类 profile 省略 `theme` 时均采用该节奏；显式传入内置主题时也生效。`densities.normal` 与 `densities.compact` 保留原值，自定义主题不会被 profile 强制覆盖。正文变松会改变部分文档页数；工作论文的独立 `front-matter-density` 仍默认 `normal`。
 
 ```typst
 #import "@local/personal-typst-kit:0.3.0": themes, densities, theme-with
@@ -75,6 +115,7 @@ authors: (
 
 ## 扩展
 
+- Literary：`epigraph`、`scene-break`、`stanza`
 - Manual：`prerequisites`、`revision-history`
 - Handout：`learning-objectives`、`definition-box`、`worked-example`、`exercise`、`lesson-summary`、`response-area`、`student-only`、`teacher-only`
 - Draft：`draft-note`、`todo`；由 profile 的 `options.draft-mode` 控制 `show | hide | error`。
@@ -137,12 +178,16 @@ authors: (
 
 ## 排版参数
 
-五个 profile 都支持 `options.numbering: false` 关闭正文标题自动编号。省略或传入 `none` 时采用该文档类型的默认编号。以下参数通过 `theme-with` 传入，完整示例见[预览和分发说明](USAGE.md)。
+六个 profile 都支持 `options.numbering: false` 关闭正文标题自动编号。省略或传入 `none` 时采用该文档类型的默认编号。以下参数通过 `theme-with` 传入，完整示例见[预览和分发说明](USAGE.md)。
 
 | 分组 | 参数 | 默认值 |
 | --- | --- | --- |
 | `spacing` | `first-line-indent` | 2em |
 | `spacing` | `prose-tracking`、`code-tracking` | 0em |
+| `spacing` | `handout-subtitle-gap`、`handout-rule-gap` | 0.76em、0.82em |
+| `spacing` | `literary-title-tracking`、`literary-byline-tracking` | 0.055em、0.15em |
+| `spacing` | `literary-title-gap`、`scene-gap` | 2.1em、1.38em |
+| `spacing` | `stanza-gap`、`verse-leading` | 1.55em、0.96em |
 | `spacing` | `exercise-gap` | 1em |
 | `spacing` | `response-row-height` | 1.35em |
 | `spacing` | `callout-title-gap` | 0.75em |

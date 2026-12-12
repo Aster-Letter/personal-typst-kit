@@ -5,6 +5,7 @@
 #import "src/profiles/book.typ" as book-module
 #import "src/profiles/manual.typ" as manual-module
 #import "src/profiles/handout.typ" as handout-module
+#import "src/profiles/literary.typ" as literary-module
 #import "src/themes/themes.typ" as theme-module
 #import "src/foundation/numbering.typ" as numbering-module
 #import "src/components/callouts.typ" as callout-module
@@ -12,6 +13,7 @@
 #import "src/components/structure.typ" as structure-module
 #import "src/extensions/manual.typ" as manual-extension
 #import "src/extensions/handout.typ" as handout-extension
+#import "src/extensions/literary.typ" as literary-extension
 #import "src/extensions/draft.typ" as draft-extension
 #import "src/extensions/working-paper.typ" as working-paper-extension
 
@@ -20,6 +22,7 @@
 #let book = book-module.book
 #let manual = manual-module.manual
 #let handout = handout-module.handout
+#let literary = literary-module.literary
 
 #let themes = theme-module.themes
 #let densities = theme-module.densities
@@ -47,6 +50,9 @@
 #let response-area = handout-extension.response-area
 #let student-only = handout-extension.student-only
 #let teacher-only = handout-extension.teacher-only
+#let epigraph = literary-extension.epigraph
+#let scene-break = literary-extension.scene-break
+#let stanza = literary-extension.stanza
 #let draft-note = draft-extension.draft-note
 #let todo = draft-extension.todo
 

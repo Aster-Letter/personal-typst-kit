@@ -36,7 +36,15 @@
   code-tracking: 0em,
   exercise-gap: 1em,
   callout-title-gap: 0.75em,
+  handout-subtitle-gap: 0.76em,
+  handout-rule-gap: 0.82em,
   response-row-height: 1.35em,
+  literary-title-tracking: 0.055em,
+  literary-title-gap: 2.1em,
+  literary-byline-tracking: 0.15em,
+  scene-gap: 1.38em,
+  verse-leading: 0.96em,
+  stanza-gap: 1.55em,
   leading: 0.72em,
   paragraph-gap: 0.55em,
   block-gap: 0.8em,
@@ -178,7 +186,21 @@
   styles: style-defaults,
 )
 
+#let literary-base = make-theme("literary", rgb("#9a4934"), rgb("#f8eee8"))
+
 #let themes = (
+  literary: literary-base + (
+    colors: literary-base.colors + (
+      text: rgb("#282420"), heading: rgb("#282420"), muted: rgb("#77675f"),
+    ),
+    fonts: font-defaults + (heading: font-defaults.body),
+    type-scale: type-scale-defaults + (
+      body: 11.3pt, title: 23pt, subtitle: 12pt, small: 9.4pt,
+      h1: 15pt, h2: 13pt, h3: 11.8pt,
+    ),
+    spacing: literary-base.spacing + (line-width: 0.5pt,),
+    styles: style-defaults + (link-underline: false,),
+  ),
   teal: make-theme("teal", rgb("#307e86"), rgb("#edf7f7")),
   ink: make-theme("ink", rgb("#3f4858"), rgb("#f0f2f5")),
   warm: make-theme("warm", rgb("#a56532"), rgb("#fcf3e9")),
