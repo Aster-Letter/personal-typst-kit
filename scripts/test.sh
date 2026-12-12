@@ -12,8 +12,9 @@ for example in "${examples[@]}"; do
   typst compile --root "$ROOT" --features html "$ROOT/examples/$example" "$BUILD/$name.html"
 done
 
-valid=(working-paper-inline.typ working-paper-title-page.typ working-paper-authors.typ working-paper-custom-theme.typ working-paper-spacing.typ working-paper-feedback.typ working-paper-front-pressure.typ)
-for fixture in "${valid[@]}"; do
+for file in "$ROOT"/tests/*.typ; do
+  fixture="${file##*/}"
+  case "$fixture" in package-import.typ|default-density.typ) continue ;; esac
   name="${fixture%.typ}"
   typst compile --root "$ROOT" "$ROOT/tests/$fixture" "$BUILD/$name.pdf"
   typst compile --root "$ROOT" --features html "$ROOT/tests/$fixture" "$BUILD/$name.html"
@@ -34,21 +35,16 @@ PACKAGE_PATH="$BUILD/packages"
 bash "$ROOT/scripts/install-local.sh" "$PACKAGE_PATH"
 typst compile --package-path "$PACKAGE_PATH" "$ROOT/tests/package-import.typ" "$BUILD/package-import.pdf"
 
-for fixture in \
-  unknown-option.typ \
-  bare-image-path.typ \
-  working-paper-front-matter.typ \
-  working-paper-authors-type.typ \
-  working-paper-author-name.typ \
-  working-paper-author-conflict.typ \
-  working-paper-english.typ \
-  working-paper-author-key.typ \
-  working-paper-old-toggle.typ \
-  working-paper-front-density.typ \
-  working-paper-extra-lines.typ \
-  code-block-breakable.typ; do
-  if typst compile --root "$ROOT" "$ROOT/tests/invalid/$fixture" "$BUILD/invalid.pdf" >/dev/null 2>&1; then
-    printf 'Expected compile failure: %s\n' "$fixture" >&2
+for file in "$ROOT"/tests/invalid/*.typ; do
+  IFS= read -r header < "$file"
+  expected="${header#// expect: }"
+  if [[ -z "$expected" || "$expected" == "$header" ]]; then
+    printf 'Missing expected error: %s\n' "$file" >&2
+    exit 1
+  fi
+  if log=$(typst compile --diagnostic-format short --root "$ROOT" "$file" "$BUILD/invalid.pdf" 2>&1) ||
+      [[ "$log" != *"$expected"* ]]; then
+    printf "Expected '%s' from %s, got: %s\n" "$expected" "$file" "$log" >&2
     exit 1
   fi
 done

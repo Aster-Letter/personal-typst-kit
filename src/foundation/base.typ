@@ -86,7 +86,8 @@
   set heading(numbering: numbering)
   set quote(block: true)
   show link: set text(fill: color-token(theme, "link", theme.colors.accent))
-  if style-token(theme, "link-underline", true) { show link: underline }
+  let link-underline = style-token(theme, "link-underline", true)
+  show link: it => if link-underline { underline(it) } else { it }
   show raw: set text(font: theme.fonts.mono, size: theme.type-scale.code)
   set figure(gap: spacing-token(theme, "caption-gap", 0.65em))
   set list(spacing: spacing-token(theme, "list-gap", 0.35em))
@@ -112,6 +113,10 @@
   show footnote.entry: set block(
     above: spacing-token(theme, "footnote-entry-gap", 0.3em),
   )
+  // Quoted labels in math do not automatically inherit the prose font.
+  let as-stack(font) = if type(font) == array { font } else { (font,) }
+  let math-font = theme.fonts.at("math", default: "New Computer Modern Math")
+  show math.equation: set text(font: as-stack(math-font) + as-stack(theme.fonts.body))
   show math.equation: set block(
     above: spacing-token(theme, "display-math-gap", 0.65em),
     below: spacing-token(theme, "display-math-gap", 0.65em),
@@ -120,6 +125,13 @@
     above: spacing-token(theme, "figure-gap", theme.spacing.block-gap),
     below: spacing-token(theme, "figure-gap", theme.spacing.block-gap),
   )
+  // Carry an explicit table body's split policy through its enclosing figure.
+  show figure.where(kind: table): it => {
+    if it.body.func() == block and it.body.has("breakable") {
+      set block(breakable: it.body.breakable)
+      it
+    } else { it }
+  }
   show bibliography: it => {
     set par(
       first-line-indent: 0em,
@@ -128,10 +140,16 @@
       justify: style-token(theme, "bibliography-justify", false),
     )
     show link: set text(fill: color-token(theme, "bibliography-link", theme.colors.muted))
-    if not style-token(theme, "bibliography-link-underline", false) {
+    let bib-underline = style-token(theme, "bibliography-link-underline", false)
+    if link-underline and not bib-underline {
       show underline: item => item.body
+      it
+    } else if bib-underline and not link-underline {
+      show link: underline
+      it
+    } else {
+      it
     }
-    it
   }
   show heading: it => {
     if heading-hook != none { heading-hook(it) }

@@ -1,6 +1,7 @@
 #import "../foundation/config.typ": ensure-dictionary, reject-unknown
 
 #let font-defaults = (
+  math: ("New Computer Modern Math",),
   body: (
     "Noto Serif SC",
   ),
@@ -18,6 +19,10 @@
   code: 9pt,
   title: 22pt,
   subtitle: 13pt,
+  handout-panel-title: 20pt,
+  handout-panel-subtitle: 11pt,
+  handout-compact-title: 19pt,
+  handout-compact-subtitle: 10pt,
   h1: 17pt,
   h2: 14pt,
   h3: 12pt,
@@ -179,6 +184,7 @@
       bibliography-link: rgb("#5f4a4f"),
     ),
     fonts: (
+      math: font-defaults.math,
       body: ("Noto Serif SC",),
       heading: ("Noto Serif SC",),
       mono: ("DejaVu Sans Mono",),
@@ -212,14 +218,23 @@
   ensure-dictionary("theme", base)
   reject-unknown("theme colors", colors, base.colors.keys())
   reject-unknown("theme fonts", fonts, base.fonts.keys())
-  reject-unknown("theme type-scale", type-scale, base.type-scale.keys())
+  reject-unknown("theme type-scale", type-scale, base.type-scale.keys() + type-scale-defaults.keys())
   reject-unknown("theme spacing", spacing, base.spacing.keys())
   let base-styles = base.at("styles", default: style-defaults)
   reject-unknown("theme styles", styles, base-styles.keys())
+  // A general title override also applies to handouts unless made more specific.
+  let scale = base.type-scale
+  for key in ("title", "subtitle") {
+    if key in type-scale {
+      for style in ("panel", "compact") {
+        scale.insert("handout-" + style + "-" + key, type-scale.at(key))
+      }
+    }
+  }
   base + (
     colors: base.colors + colors,
     fonts: base.fonts + fonts,
-    type-scale: base.type-scale + type-scale,
+    type-scale: scale + type-scale,
     spacing: base.spacing + spacing,
     styles: base-styles + styles,
   )

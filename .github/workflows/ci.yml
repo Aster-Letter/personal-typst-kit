@@ -31,3 +31,10 @@ jobs:
           bash scripts/fetch-fonts.sh ./build/fonts
           export TYPST_FONT_PATHS="$PWD/build/fonts"
           bash scripts/test.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check PDF text, fonts and pagination
+        run: |
+          python -m pip install pypdf==6.10.0
+          python scripts/check-output.py

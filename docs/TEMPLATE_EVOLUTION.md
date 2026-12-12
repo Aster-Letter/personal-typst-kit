@@ -51,6 +51,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test-consumer.ps1 `
   -Entry path\to\main.typ
 ```
 
+- 默认使用独立暂存目录。脚本用 `--deps` 核对实际导入的 `lib.typ`。若消费者锁定了旧版，请在隔离入口调整导入后重测。
 - 私人绝对路径只出现在本地命令参数中，不写入仓库。
 - 对照迁移前基线检查页数、警告、关键页面和项目资源；CeTZ 等项目代码仍在消费者侧。
 

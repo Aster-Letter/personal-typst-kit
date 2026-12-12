@@ -1,5 +1,7 @@
 #import "../foundation/base.typ": render-keywords
 
+#let running-title(meta) = if meta.short-title == none { meta.title } else { meta.short-title }
+
 #let inline-meta(meta, fields, separator: 1.4em) = {
   let values = ()
   for field in fields {
@@ -72,8 +74,11 @@
   #set par(first-line-indent: 0em)
   #text(font: theme.fonts.heading, size: 9pt, fill: theme.colors.accent, weight: "bold")[LEARNING HANDOUT]
   #v(0.35em)
-  #text(font: theme.fonts.heading, size: 20pt, weight: "bold")[#meta.title]
-  #if meta.subtitle != none [#v(0.45em)#text(fill: theme.colors.muted)[#meta.subtitle]]
+  #text(font: theme.fonts.heading, size: theme.type-scale.at("handout-panel-title", default: 20pt), weight: "bold")[#meta.title]
+  #if meta.subtitle != none [
+    #v(0.45em)
+    #text(size: theme.type-scale.at("handout-panel-subtitle", default: theme.type-scale.body), fill: theme.colors.muted)[#meta.subtitle]
+  ]
   #v(0.65em)
   #set text(size: 9.5pt)
   #inline-meta(meta, ("course", "audience", "author", "date"))
@@ -86,13 +91,13 @@
   #set par(first-line-indent: 0em)
   #text(
     font: theme.fonts.heading,
-    size: 19pt,
+    size: theme.type-scale.at("handout-compact-title", default: 19pt),
     weight: "bold",
     fill: theme.colors.accent,
   )[#meta.title]
   #if meta.subtitle != none [
     #v(0.35em)
-    #text(size: 10pt, fill: theme.colors.muted)[#meta.subtitle]
+    #text(size: theme.type-scale.at("handout-compact-subtitle", default: 10pt), fill: theme.colors.muted)[#meta.subtitle]
   ]
   #v(0.65em)
   #line(length: 100%, stroke: theme.spacing.line-width + theme.colors.line)

@@ -20,10 +20,11 @@
   )[
     #set par(first-line-indent: 0em, justify: false)
     #set text(size: 10pt)
-    #text(font: theme.fonts.heading, weight: "bold", fill: variant.color)[
-      #if title == none { variant.label } else { title }
+    #block(sticky: true, below: 0.35em)[
+      #text(font: theme.fonts.heading, weight: "bold", fill: variant.color)[
+        #if title == none { variant.label } else { title }
+      ]
     ]
-    #v(0.35em)
     #body
   ]
 }

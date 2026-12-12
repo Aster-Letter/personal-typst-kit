@@ -4,6 +4,7 @@
 
 - 默认中文正文：Noto Serif SC；可通过主题覆盖为 Source Han Serif SC（均为 SIL Open Font License 1.1）。
 - 默认中文标题：Noto Sans SC；可通过主题覆盖为 Source Han Sans SC（均为 SIL Open Font License 1.1）。
+- 公式使用 New Computer Modern Math，中文标签和下标按主题正文字体回退。
 - 拉丁代码：DejaVu Sans Mono（自由字体许可证）；需要自定义时可通过主题覆盖为 JetBrains Mono。
 
 官方来源：

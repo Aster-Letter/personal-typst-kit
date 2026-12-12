@@ -1,6 +1,6 @@
 # 公共 API
 
-所有稳定能力从 `lib.typ` 或 `@local/personal-typst-kit:0.2.4` 选择性导入。不要直接导入 `src/`。
+所有稳定能力从 `lib.typ` 或 `@local/personal-typst-kit:0.2.5` 选择性导入。不要直接导入 `src/`。
 
 ## Profiles
 
@@ -13,6 +13,10 @@
 `meta.title` 必填。公共 `meta` 可包含 `subtitle`、`author`、`date`、`organization`、`version`、`status`、`abstract`、`keywords`、`course`、`extra-lines`、`audience` 和 `short-title`。
 
 `handout` 的 `options.title-style` 接受 `"panel" | "compact"`。默认 `"panel"` 使用带强调色底的标题卡片；`"compact"` 使用左对齐标题、可选副标题和分隔线，适合需要在标题后自行补充课程信息的讲义。
+
+所有 profile 都会优先用 `meta.short-title` 作为页眉标题。省略时沿用 `meta.title`。讲义显式设置 `options.cover: false` 时不显示题头，页眉开关独立有效。
+
+通过 `theme-with` 覆盖 `type-scale.title` 和 `subtitle` 时，两种讲义题头都会采用新字号。可用 `handout-panel-title`、`handout-panel-subtitle`、`handout-compact-title`、`handout-compact-subtitle` 分别指定字号。一次调用中具体样式的设置优先。
 
 ### Working Paper
 
@@ -48,12 +52,12 @@ authors: (
 
 内置主题的 `spacing` 除正文、标题、公式、figure、题注、列表、脚注和参考文献 token 外，还覆盖目录、front matter、代码块与论文表格间距。三档 `densities` 会同时调整正文行距、段距、主要块间距和目录条目间距；`styles` 提供 `link-underline`、`bibliography-justify` 和 `bibliography-link-underline`。学术主题默认让参考文献左对齐、使用弱链接色且不加下划线；旧自定义主题缺少新增键时使用兼容回退值。
 
-正文密度示例：
+公式优先使用 `fonts.math`，默认是 New Computer Modern Math。中文标签和下标会继续查找 `fonts.body`。更换数学字体时可用 `theme-with(themes.blue, fonts: (math: ("New Computer Modern Math",)))`。
 
 0.2.4 将五套内置主题的正文默认统一为 `densities.relaxed`，其中 `leading: 0.82em`、`paragraph-gap: 1.12em`。五类 profile 省略 `theme` 时均采用该节奏；显式传入内置主题时也生效。`densities.normal` 与 `densities.compact` 保留原值，自定义主题不会被 profile 强制覆盖。正文变松会改变部分文档页数；工作论文的独立 `front-matter-density` 仍默认 `normal`。
 
 ```typst
-#import "@local/personal-typst-kit:0.2.4": themes, densities, theme-with
+#import "@local/personal-typst-kit:0.2.5": themes, densities, theme-with
 #let normal-paper = theme-with(themes.academic, spacing: densities.normal)
 ```
 
@@ -78,6 +82,13 @@ authors: (
 
 `response-area(rows:, label:, ruled:)` 提供讲义内的中性作答区。`rows` 必须为正整数；颜色、边框和间距由当前主题控制，不接受项目视觉 token。
 
-定理、引理、命题和定义按一级节共享计数，并可在元素后添加 Typst label 后使用 `@label` 引用。`proof` 自动显示结束方块；`remark` 默认不编号。`paper-table(caption:, note:, align:, inset:, header-fill:, outlined:)[table(...)]` 提供轻量表头、边框、单元格 inset、表下注释和 caption 组合，但表格列与数据仍由调用者定义。
+定理、引理、命题和定义按一级节共享计数，并可在元素后添加 Typst label 后使用 `@label` 引用。`proof` 自动显示结束方块；`remark` 默认不编号。`paper-table(caption:, note:, align:, inset:, header-fill:, outlined:, breakable:)[table(...)]` 提供轻量表头、边框、单元格 inset、表下注释和 caption 组合，但表格列与数据仍由调用者定义。
 
 `acknowledgements` 生成进入目录的无编号节。`appendices(pagebreak:, numbering:, outlined:)[body]` 默认独立起页，将内部一级标题切换为“附录 A、B…”并进入目录。`working-paper` 还会把规范化作者、摘要和关键词同步写入 PDF/HTML 文档元数据。
+
+### 引用和分页
+
+- 定理、引理、命题与定义支持在正文中提前引用。默认附录使用 A.1、B.1 等编号。
+- `paper-table` 默认允许分页。跨页表头用原生 `table.header` 声明，表尾注释和题注只出现一次。可在组件调用后添加标签并直接引用。仅当短表能在单页放下时使用 `breakable: false`。
+- `callout` 的标题会跟随首段，长正文仍可跨页。
+- 作者和关键词的文档属性支持纯文本、加粗、强调、链接文字及常用样式包装。复杂图形与动态内容应改用纯文本作为元数据。

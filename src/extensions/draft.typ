@@ -3,7 +3,7 @@
 #let draft-note(body, title: [草稿说明]) = context {
   let mode = active-draft-mode.get()
   if mode == "error" {
-    assert(false, message: "draft content remains: " + str(title))
+    assert(false, message: "draft content remains: remove draft-note before export")
   } else if mode == "hide" {
     []
   } else {
@@ -27,7 +27,7 @@
 #let todo(body) = context {
   let mode = active-draft-mode.get()
   if mode == "error" {
-    assert(false, message: "TODO remains: " + str(body))
+    assert(false, message: "TODO remains: resolve todo before export")
   } else if mode == "hide" {
     []
   } else {

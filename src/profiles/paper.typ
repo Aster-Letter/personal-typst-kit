@@ -2,7 +2,7 @@
 #import "../foundation/numbering.typ": numbering-presets
 #import "../foundation/config.typ": normalize-meta, normalize-options, validate-choice
 #import "../foundation/base.typ": base-style, render-outline, page-header, page-footer, draft-background, render-bibliography
-#import "common.typ": paper-title, abstract-block
+#import "common.typ": paper-title, abstract-block, running-title
 
 #let paper(meta: (:), theme: themes.teal, options: (:), body) = context {
   let meta = normalize-meta(meta)
@@ -28,7 +28,7 @@
       #body
       #render-bibliography(opts.bibliography)
     ] else [
-      #let main-header = if opts.header { page-header(theme, left: meta.title, right: meta.course) } else { none }
+      #let main-header = if opts.header { page-header(theme, left: running-title(meta), right: meta.course) } else { none }
       #let numbered-from-cover = opts.page-numbering-start == "document"
       #set page(
         paper: opts.paper,

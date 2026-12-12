@@ -24,15 +24,9 @@ foreach ($Example in $Examples) {
   if ($LASTEXITCODE -ne 0) { throw "HTML compile failed: $Example" }
 }
 
-$Valid = @(
-  'working-paper-inline.typ',
-  'working-paper-title-page.typ',
-  'working-paper-authors.typ',
-  'working-paper-custom-theme.typ',
-  'working-paper-spacing.typ',
-  'working-paper-feedback.typ',
-  'working-paper-front-pressure.typ'
-)
+$Valid = Get-ChildItem -LiteralPath (Join-Path $Root 'tests') -Filter '*.typ' -File |
+  Where-Object { $_.Name -notin @('default-density.typ', 'package-import.typ') } |
+  Select-Object -ExpandProperty Name
 foreach ($Fixture in $Valid) {
   $Input = Join-Path $Root ('tests/' + $Fixture)
   $Name = $Fixture -replace '\.typ$', ''
@@ -60,27 +54,18 @@ $PackagePath = Join-Path $Build 'packages'
 & typst compile --package-path $PackagePath (Join-Path $Root 'tests/package-import.typ') (Join-Path $Build 'package-import.pdf')
 if ($LASTEXITCODE -ne 0) { throw 'Local package import failed' }
 
-$Invalid = @(
-  'unknown-option.typ',
-  'handout-title-style.typ',
-  'bare-image-path.typ',
-  'working-paper-front-matter.typ',
-  'working-paper-authors-type.typ',
-  'working-paper-author-name.typ',
-  'working-paper-author-conflict.typ',
-  'working-paper-english.typ',
-  'working-paper-author-key.typ',
-  'working-paper-old-toggle.typ',
-  'working-paper-front-density.typ',
-  'working-paper-extra-lines.typ',
-  'code-block-breakable.typ'
-)
+$Invalid = Get-ChildItem -LiteralPath (Join-Path $Root 'tests/invalid') -Filter '*.typ' -File
 foreach ($Fixture in $Invalid) {
+  $Header = Get-Content -LiteralPath $Fixture.FullName -TotalCount 1 -Encoding UTF8
+  if ($Header -notmatch '^// expect: (.+)$') { throw "Missing expected error: $Fixture" }
+  $Expected = $Matches[1]
   $ErrorActionPreference = 'Continue'
-  & typst compile --root $Root (Join-Path $Root ('tests/invalid/' + $Fixture)) (Join-Path $Build 'invalid.pdf') 2>$null
+  $Log = & typst compile --diagnostic-format short --root $Root $Fixture.FullName (Join-Path $Build 'invalid.pdf') 2>&1
   $ExitCode = $LASTEXITCODE
   $ErrorActionPreference = 'Stop'
-  if ($ExitCode -eq 0) { throw "Expected compile failure: $Fixture" }
+  if ($ExitCode -eq 0 -or -not (($Log | Out-String).Contains($Expected))) {
+    throw "Expected '$Expected' from $Fixture, got: $Log"
+  }
 }
 
 Write-Output 'All personal-typst-kit tests passed.'

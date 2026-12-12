@@ -24,7 +24,9 @@
 ) {
   let _ = legacy-spacing.remove(key)
 }
-#let legacy-theme = themes.ink + (colors: legacy-colors, spacing: legacy-spacing)
+#let legacy-fonts = themes.ink.fonts
+#let _ = legacy-fonts.remove("math")
+#let legacy-theme = themes.ink + (fonts: legacy-fonts, colors: legacy-colors, spacing: legacy-spacing)
 #let _ = legacy-theme.remove("styles")
 
 #show: working-paper.with(

@@ -2,7 +2,7 @@
 #import "../foundation/numbering.typ": numbering-presets
 #import "../foundation/config.typ": normalize-meta, normalize-options
 #import "../foundation/base.typ": base-style, render-outline, page-header, page-footer, draft-background, render-bibliography
-#import "common.typ": manual-title
+#import "common.typ": manual-title, running-title
 
 #let manual(meta: (:), theme: themes.blue, options: (:), body) = context {
   let meta = normalize-meta(meta)
@@ -36,7 +36,7 @@
       #if opts.cover [#manual-title(meta, theme)#pagebreak()]
       #counter(page).update(1)
       #set page(
-        header: if opts.header { page-header(theme, left: meta.title, right: meta.version) } else { none },
+        header: if opts.header { page-header(theme, left: running-title(meta), right: meta.version) } else { none },
         footer: page-footer(theme),
       )
       #if opts.revision-history != none [#opts.revision-history#pagebreak()]

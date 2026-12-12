@@ -4,6 +4,7 @@
 
 #let statement-kind = "personal-typst-kit-working-paper-statement"
 #let statement-counter = counter(figure.where(kind: statement-kind))
+#let in-appendix = state("personal-typst-kit-in-appendix", false)
 #let statement-state = state("personal-typst-kit-working-paper-statement-state", (
   section: none,
   local: 0,
@@ -13,7 +14,8 @@
 #let statement-numbering(..numbers) = context {
   let values = numbers.pos()
   let global = values.last()
-  statement-state.get().labels.at(str(global), default: numbering("1", global))
+  // The target of a forward reference may be registered later in the document.
+  statement-state.final().labels.at(str(global), default: numbering("1", global))
 }
 
 #let statement(body, label, title: none) = figure(
@@ -26,13 +28,20 @@
     let heading-color = theme.colors.at("heading", default: theme.colors.accent)
     let global = statement-counter.get().first()
     let section-values = counter(heading).get()
-    let section = if section-values.len() > 0 { section-values.first() } else { 0 }
-    let snapshot = statement-state.get()
-    let local = if snapshot.section == section { snapshot.local + 1 } else { 1 }
-    let rendered-number = if section > 0 { str(section) + "." + str(local) } else { str(local) }
-    let labels = snapshot.labels
-    labels.insert(str(global), rendered-number)
-    statement-state.update((section: section, local: local, labels: labels))
+    let index = if section-values.len() > 0 { section-values.first() } else { 0 }
+    let section = if index == 0 { "" } else if in-appendix.get() {
+      numbering("A", index)
+    } else { str(index) }
+    // Fold over the preceding updates in this pass. Reading state outside this
+    // callback would require one extra layout pass for every new statement.
+    statement-state.update(previous => {
+      let local = if previous.section == section { previous.local + 1 } else { 1 }
+      let labels = previous.labels
+      let prefix = if section == "" { "" } else { section + "." }
+      labels.insert(str(global), prefix + str(local))
+      (section: section, local: local, labels: labels)
+    })
+    let rendered-number = statement-numbering(global)
     align(left)[
       #block(
         width: 100%,
@@ -97,42 +106,37 @@
   inset: none,
   header-fill: true,
   outlined: true,
-) = context {
-  let theme = active-theme.get()
-  assert(theme != none, message: "paper-table must be used inside a personal-typst-kit profile")
+  breakable: true,
+) = {
   assert(type(header-fill) == bool, message: "paper-table header-fill must be bool")
   assert(type(outlined) == bool, message: "paper-table outlined must be bool")
-  let cell-inset = if inset == none {
-    (
-      x: theme.spacing.at("paper-table-inset-x", default: 0.7em),
-      y: theme.spacing.at("paper-table-inset-y", default: 0.55em),
-    )
-  } else {
-    inset
-  }
+  assert(type(breakable) == bool, message: "paper-table breakable must be bool")
+  // Return a bare figure so a label on the call attaches to a referenceable element.
   figure(
-    block(width: 100%)[
-      #set par(first-line-indent: 0em)
-      #set table(
-        align: align,
-        inset: cell-inset,
-        stroke: theme.spacing.line-width + theme.colors.line,
-      )
-      #show table.cell.where(y: 0): set text(font: theme.fonts.heading, weight: "semibold")
-      #if header-fill {
+    block(width: 100%, breakable: breakable, context {
+      let theme = active-theme.get()
+      assert(theme != none, message: "paper-table must be used inside a personal-typst-kit profile")
+      let cell-inset = if inset == none {
+        (
+          x: theme.spacing.at("paper-table-inset-x", default: 0.7em),
+          y: theme.spacing.at("paper-table-inset-y", default: 0.55em),
+        )
+      } else { inset }
+      set par(first-line-indent: 0em)
+      set table(align: align, inset: cell-inset, stroke: theme.spacing.line-width + theme.colors.line)
+      show table.cell.where(y: 0): set text(font: theme.fonts.heading, weight: "semibold")
+      let cells = if header-fill {
         show table.cell.where(y: 0): set table.cell(fill: theme.colors.surface)
-      }
-      #body
-      #if note != none [
-        #block(
-          width: 100%,
-          above: theme.spacing.at("paper-table-note-gap", default: 0.55em),
-        )[
+        body
+      } else { body }
+      cells
+      if note != none [
+        #block(width: 100%, above: theme.spacing.at("paper-table-note-gap", default: 0.55em))[
           #set par(first-line-indent: 0em, justify: false)
           #align-content(left)[#text(size: theme.type-scale.small, fill: theme.colors.muted)[#note]]
         ]
       ]
-    ],
+    }),
     kind: table,
     caption: caption,
     outlined: outlined,
@@ -161,5 +165,7 @@
   if pagebreak and target() == "paged" { force-pagebreak(weak: false) }
   counter(heading).update(0)
   set heading(numbering: numbering, outlined: outlined)
+  in-appendix.update(true)
   body
+  in-appendix.update(false)
 }

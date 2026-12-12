@@ -1,6 +1,6 @@
 [package]
 name = "personal-typst-kit"
-version = "0.2.4"
+version = "0.2.5"
 entrypoint = "lib.typ"
 authors = ["Aster-Letter"]
 license = "MIT"

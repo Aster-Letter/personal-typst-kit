@@ -39,7 +39,7 @@
 )
 
 #code-block(title: [最小导入], language: [Typst])[
-  #raw("#import \"@local/personal-typst-kit:0.2.4\": paper, themes", block: true, lang: "typ")
+  #raw("#import \"@local/personal-typst-kit:0.2.5\": paper, themes", block: true, lang: "typ")
 ]
 
 #callout(kind: "warning")[不要在包内拼接调用项目的图片路径；应由调用方先构造 `path(...)`。]

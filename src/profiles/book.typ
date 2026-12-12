@@ -2,7 +2,7 @@
 #import "../foundation/numbering.typ": numbering-presets
 #import "../foundation/config.typ": normalize-meta, normalize-options
 #import "../foundation/base.typ": base-style, render-outline, page-header, page-footer, draft-background, render-bibliography
-#import "common.typ": book-title
+#import "common.typ": book-title, running-title
 
 #let book(meta: (:), theme: themes.teal, options: (:), body) = context {
   let meta = normalize-meta(meta)
@@ -40,7 +40,7 @@
       #if opts.cover [#book-title(meta, theme)#pagebreak()]
       #counter(page).update(1)
       #set page(
-        header: if opts.header { page-header(theme, left: meta.title, right: meta.subtitle) } else { none },
+        header: if opts.header { page-header(theme, left: running-title(meta), right: meta.subtitle) } else { none },
         footer: page-footer(theme, numbering-style: opts.front-numbering),
       )
       #if opts.preface != none [
