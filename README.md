@@ -4,7 +4,7 @@
 
 ## 先看样张
 
-从仓库根目录编译下列入口即可预览当前源码。这里的 0.3.0 是待审阅版本。
+从仓库根目录编译下列入口即可预览 0.3.0 的样张。
 
 - [短篇散文](examples/literary/main.typ)采用 A5 刊物式题头，篇名与署名左右分列。也可以选[居中题签](examples/literary/centered.typ)或查看[现代诗](examples/literary/poem.typ)。
 - [学生版](examples/lesson/student.typ)和[教师版](examples/lesson/teacher.typ)共用[一道几何题的图形和题干](examples/lesson/shared.typ)，分别显示无框作答区或辅助线与解答。
