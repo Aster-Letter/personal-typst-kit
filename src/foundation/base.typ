@@ -73,22 +73,27 @@
   set text(
     font: theme.fonts.body,
     size: theme.type-scale.body,
+    tracking: spacing-token(theme, "prose-tracking", 0em),
     fill: theme.colors.text,
     lang: "zh",
     region: "CN",
   )
   set par(
-    first-line-indent: 2em,
+    first-line-indent: spacing-token(theme, "first-line-indent", 2em),
     leading: theme.spacing.leading,
     spacing: theme.spacing.paragraph-gap,
     justify: true,
   )
-  set heading(numbering: numbering)
+  set heading(numbering: if numbering == false { none } else { numbering })
   set quote(block: true)
   show link: set text(fill: color-token(theme, "link", theme.colors.accent))
   let link-underline = style-token(theme, "link-underline", true)
   show link: it => if link-underline { underline(it) } else { it }
-  show raw: set text(font: theme.fonts.mono, size: theme.type-scale.code)
+  show raw: set text(
+    font: theme.fonts.mono,
+    size: theme.type-scale.code,
+    tracking: spacing-token(theme, "code-tracking", 0em),
+  )
   set figure(gap: spacing-token(theme, "caption-gap", 0.65em))
   set list(spacing: spacing-token(theme, "list-gap", 0.35em))
   set enum(spacing: spacing-token(theme, "list-gap", 0.35em))
@@ -106,6 +111,7 @@
     above: spacing-token(theme, "list-block-gap", theme.spacing.paragraph-gap),
     below: spacing-token(theme, "list-block-gap", theme.spacing.paragraph-gap),
   )
+  show footnote.entry: set text(size: theme.type-scale.at("footnote", default: 9pt))
   show footnote.entry: set par(
     first-line-indent: 0em,
     leading: spacing-token(theme, "footnote-leading", 0.62em),
@@ -125,9 +131,11 @@
     above: spacing-token(theme, "figure-gap", theme.spacing.block-gap),
     below: spacing-token(theme, "figure-gap", theme.spacing.block-gap),
   )
-  // Carry an explicit table body's split policy through its enclosing figure.
-  show figure.where(kind: table): it => {
-    if it.body.func() == block and it.body.has("breakable") {
+  // A referenceable kit block needs a bare outer figure. Carry its split
+  // policy through the figure without changing ordinary image figures.
+  show figure: it => {
+    let managed = it.kind == table or (type(it.kind) == str and it.kind.starts-with("personal-typst-kit-"))
+    if managed and it.body.func() == block and it.body.has("breakable") {
       set block(breakable: it.body.breakable)
       it
     } else { it }

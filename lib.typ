@@ -34,6 +34,7 @@
 #let steps = structure-module.steps
 #let cn-footnote = structure-module.cn-footnote
 #let source-note = structure-module.source-note
+#let source-equation = structure-module.source-equation
 #let special-section = structure-module.special-section
 
 #let prerequisites = manual-extension.prerequisites
@@ -44,6 +45,8 @@
 #let exercise = handout-extension.exercise
 #let lesson-summary = handout-extension.lesson-summary
 #let response-area = handout-extension.response-area
+#let student-only = handout-extension.student-only
+#let teacher-only = handout-extension.teacher-only
 #let draft-note = draft-extension.draft-note
 #let todo = draft-extension.todo
 

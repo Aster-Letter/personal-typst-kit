@@ -10,4 +10,10 @@ foreach ($Name in $Examples) {
   & typst compile --root $Root $Input $Output --ppi 120
   if ($LASTEXITCODE -ne 0) { throw "Review render failed: $Name" }
 }
+foreach ($Example in @('lesson/student', 'lesson/teacher', 'reading/main')) {
+  $Input = Join-Path $Root ("examples/$Example.typ")
+  $Output = Join-Path $Review (($Example.Replace('/', '-')) + '-{p}.png')
+  & typst compile --root $Root $Input $Output --ppi 120
+  if ($LASTEXITCODE -ne 0) { throw "Review render failed: $Example" }
+}
 Write-Output "Rendered review pages to $Review"

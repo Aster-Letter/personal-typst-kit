@@ -4,7 +4,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
 mkdir -p "$BUILD"
 
-examples=(paper/main.typ working-paper/main.typ book/main.typ manual/main.typ handout/main.typ themes/teal.typ themes/ink.typ themes/warm.typ themes/blue.typ)
+examples=(paper/main.typ working-paper/main.typ book/main.typ manual/main.typ handout/main.typ lesson/student.typ lesson/teacher.typ reading/main.typ themes/teal.typ themes/ink.typ themes/warm.typ themes/blue.typ)
 for example in "${examples[@]}"; do
   name="${example//\//-}"
   name="${name%.typ}"

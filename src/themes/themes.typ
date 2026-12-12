@@ -16,6 +16,8 @@
 #let type-scale-defaults = (
   body: 11pt,
   small: 9pt,
+  footnote: 9pt,
+  callout: 10pt,
   code: 9pt,
   title: 22pt,
   subtitle: 13pt,
@@ -29,6 +31,12 @@
 )
 
 #let spacing-defaults = (
+  first-line-indent: 2em,
+  prose-tracking: 0em,
+  code-tracking: 0em,
+  exercise-gap: 1em,
+  callout-title-gap: 0.75em,
+  response-row-height: 1.35em,
   leading: 0.72em,
   paragraph-gap: 0.55em,
   block-gap: 0.8em,
@@ -217,9 +225,9 @@
 ) = {
   ensure-dictionary("theme", base)
   reject-unknown("theme colors", colors, base.colors.keys())
-  reject-unknown("theme fonts", fonts, base.fonts.keys())
+  reject-unknown("theme fonts", fonts, base.fonts.keys() + font-defaults.keys())
   reject-unknown("theme type-scale", type-scale, base.type-scale.keys() + type-scale-defaults.keys())
-  reject-unknown("theme spacing", spacing, base.spacing.keys())
+  reject-unknown("theme spacing", spacing, base.spacing.keys() + spacing-defaults.keys())
   let base-styles = base.at("styles", default: style-defaults)
   reject-unknown("theme styles", styles, base-styles.keys())
   // A general title override also applies to handouts unless made more specific.

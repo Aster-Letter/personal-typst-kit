@@ -1,6 +1,6 @@
 # 公共 API
 
-所有稳定能力从 `lib.typ` 或 `@local/personal-typst-kit:0.2.5` 选择性导入。不要直接导入 `src/`。
+所有稳定能力从 `lib.typ` 或 `@local/personal-typst-kit:0.3.0` 选择性导入。不要直接导入 `src/`。
 
 ## Profiles
 
@@ -57,7 +57,7 @@ authors: (
 0.2.4 将五套内置主题的正文默认统一为 `densities.relaxed`，其中 `leading: 0.82em`、`paragraph-gap: 1.12em`。五类 profile 省略 `theme` 时均采用该节奏；显式传入内置主题时也生效。`densities.normal` 与 `densities.compact` 保留原值，自定义主题不会被 profile 强制覆盖。正文变松会改变部分文档页数；工作论文的独立 `front-matter-density` 仍默认 `normal`。
 
 ```typst
-#import "@local/personal-typst-kit:0.2.5": themes, densities, theme-with
+#import "@local/personal-typst-kit:0.3.0": themes, densities, theme-with
 #let normal-paper = theme-with(themes.academic, spacing: densities.normal)
 ```
 
@@ -68,7 +68,7 @@ authors: (
 - `source-quote`、`callout`
 - `figure-image`、`figure-grid`
 - `code-block(title:, language:, breakable: auto | bool)[body]`、`steps`
-- `cn-footnote`、`source-note`
+- `cn-footnote`、`source-note`、`source-equation`
 - `special-section`
 
 图片必须传 `path(...)`、bytes 或 content；裸字符串会报错。图片 `alt` 使用字符串。
@@ -76,11 +76,11 @@ authors: (
 ## 扩展
 
 - Manual：`prerequisites`、`revision-history`
-- Handout：`learning-objectives`、`definition-box`、`worked-example`、`exercise`、`lesson-summary`、`response-area`
+- Handout：`learning-objectives`、`definition-box`、`worked-example`、`exercise`、`lesson-summary`、`response-area`、`student-only`、`teacher-only`
 - Draft：`draft-note`、`todo`；由 profile 的 `options.draft-mode` 控制 `show | hide | error`。
 - Working Paper：`theorem`、`lemma`、`proposition`、`definition`、`proof`、`remark`、`acknowledgements`、`paper-table`、`appendices`。
 
-`response-area(rows:, label:, ruled:)` 提供讲义内的中性作答区。`rows` 必须为正整数；颜色、边框和间距由当前主题控制，不接受项目视觉 token。
+`response-area(rows:, label:, boxed:, ruled:)` 提供讲义内的中性作答区。`rows` 必须为正整数；颜色、边框和间距由当前主题控制，不接受项目视觉 token。
 
 定理、引理、命题和定义按一级节共享计数，并可在元素后添加 Typst label 后使用 `@label` 引用。`proof` 自动显示结束方块；`remark` 默认不编号。`paper-table(caption:, note:, align:, inset:, header-fill:, outlined:, breakable:)[table(...)]` 提供轻量表头、边框、单元格 inset、表下注释和 caption 组合，但表格列与数据仍由调用者定义。
 
@@ -92,3 +92,60 @@ authors: (
 - `paper-table` 默认允许分页。跨页表头用原生 `table.header` 声明，表尾注释和题注只出现一次。可在组件调用后添加标签并直接引用。仅当短表能在单页放下时使用 `breakable: false`。
 - `callout` 的标题会跟随首段，长正文仍可跨页。
 - 作者和关键词的文档属性支持纯文本、加粗、强调、链接文字及常用样式包装。复杂图形与动态内容应改用纯文本作为元数据。
+
+## 讲义的学生版与教师版
+
+`handout` 默认使用 `options.edition: "student"`。改为 `"teacher"` 后，`teacher-only[...]` 中的讲评和图形标注才会显示。只想在学生版显示的提示放入 `student-only[...]`。开关也适用于 HTML。共享源文件仍包含两个版本的正文。
+
+```typst
+#import "@local/personal-typst-kit:0.3.0": handout, exercise, response-area, teacher-only
+#show: handout.with(
+  meta: (title: [斜率练习]),
+  options: (edition: "student", draft-mode: "error"),
+)
+#exercise(
+  title: [练习一], points: 4, breakable: false,
+  response: response-area(rows: 4, boxed: false),
+  answer: [斜率为 $(5-1)/(2-0)=2$。],
+)[经过 $(0,1)$ 与 $(2,5)$ 的直线斜率是多少？]
+#teacher-only[可追问交换两点的顺序是否影响结果。]
+```
+
+- `exercise` 和 `worked-example` 均接受 `response`、`answer` 和 `breakable`。学生版显示 `response` 内容，教师版显示 `answer` 中的参考解答。若省略这两个参数，题干仍会显示。
+- `breakable` 默认是 `true`。短题设置 `false` 后，题干与学生作答区会一起移到下一页。长解答仍可正常分页。
+- `response-area` 默认带框并显示“作答区”。设 `boxed: false` 可留出等高空白。两种样式都支持 `ruled: true`、自定义 `label` 和 `label: none`。
+
+## 注记与学术阅读
+
+```typst
+#import "@local/personal-typst-kit:0.3.0": book, theorem, proof, callout, source-equation
+#show: book.with(
+  meta: (title: [读书笔记]),
+  options: (cover: false, toc: false, draft-mode: "hide", numbering: false),
+)
+#theorem(number: "2.3")[实数的平方非负。] <square>
+#proof(breakable: false)[正数与负数的平方都为正，零的平方为零。]
+#source-equation("2.7")[$x^2 >= 0$] <formula>
+#callout(number: auto, title: [等号条件])[只有 $x=0$ 时等号成立。] <equality>
+由 @square 得到 @formula，等号条件见 @equality。
+```
+
+- `callout` 默认不编号。传 `number: auto` 时自动顺序编号，传非空字符串或正整数时沿用外部编号。手工编号不占自动序号。默认引用前缀为“注记”，可传 `supplement` 修改。带编号的注记可用原生标签和 `@label` 引用。短注记可设 `breakable: false`。
+- `theorem`、`lemma`、`definition` 和 `proposition` 默认按节共享编号。传 `number: "2.3"` 可保留教材原编号，不影响自动序列。`proof` 和 `remark` 默认允许分页。证明标题会跟随首段。
+- `source-equation("2.7")[$...$]` 接收一个数学公式，编号不带外层括号。它生成带标签的原生块公式，按 Typst 的规则参与公式计数。
+- `figure-image` 与 `figure-grid` 均支持 `credit: [来源说明]`。说明与题注放在一起，图片和图组可用原生标签引用。跨页正文里的其他资料来源可用 `source-note` 添加脚注。
+
+## 排版参数
+
+五个 profile 都支持 `options.numbering: false` 关闭正文标题自动编号。省略或传入 `none` 时采用该文档类型的默认编号。以下参数通过 `theme-with` 传入，完整示例见[预览和分发说明](USAGE.md)。
+
+| 分组 | 参数 | 默认值 |
+| --- | --- | --- |
+| `spacing` | `first-line-indent` | 2em |
+| `spacing` | `prose-tracking`、`code-tracking` | 0em |
+| `spacing` | `exercise-gap` | 1em |
+| `spacing` | `response-row-height` | 1.35em |
+| `spacing` | `callout-title-gap` | 0.75em |
+| `type-scale` | `footnote`、`callout` | 9pt、10pt |
+
+正文设置字距后，可保留 `code-tracking: 0pt`，避免长命令被额外拉宽。目录条目间距用 `outline-entry-gap` 设置，参考文献可单独调整 `bibliography-leading` 和 `bibliography-gap`。

@@ -2,6 +2,14 @@
 
 一个中文优先、视觉基底一致且可换主题的 Typst 0.15+ 文档工具包，覆盖工作论文、随和论文、书稿、技术指南和学习者讲义。
 
+## 先看样张
+
+从仓库根目录编译下列入口即可预览当前源码。这里的 0.3.0 是待审阅版本。
+
+- [学生版](examples/lesson/student.typ)和[教师版](examples/lesson/teacher.typ)共用[一道几何题的图形和题干](examples/lesson/shared.typ)，分别显示无框作答区或辅助线与解答。
+- [教材样章](examples/reading/main.typ)展示原文编号、公式和注记的交叉引用，也示范了如何给插图添加来源说明。
+- [使用指南](docs/USAGE.md)包含编译命令、Tinymist 预览、版本锁定及随项目附上模板源码的方法。
+
 ## 安装
 
 克隆仓库后运行：
@@ -19,7 +27,7 @@ bash scripts/install-local.sh
 安装后使用版本化本地包导入：
 
 ```typst
-#import "@local/personal-typst-kit:0.2.5": working-paper, themes, theorem
+#import "@local/personal-typst-kit:0.3.0": working-paper, themes, theorem
 
 #show: working-paper.with(
   meta: (
@@ -44,11 +52,11 @@ bash scripts/install-local.sh
 
 完整 API 见 `docs/API.md`，五类可编译入口见 `examples/`。`paper` 保留随和风格，`working-paper` 提供正式学术结构。真实消费者推动模板演进时，遵循 `docs/TEMPLATE_EVOLUTION.md`。
 
-0.2.5 的五套内置主题统一采用宽松正文，覆盖 `paper`、`working-paper`、`book`、`manual` 和 `handout`：行距 `0.82em`、段距 `1.12em`，标题、公式、图表、列表、参考文献与目录条目间距随 `densities.relaxed` 调整。需要较紧凑的正文时，可通过 `theme-with(theme, spacing: densities.normal)` 或 `densities.compact` 显式覆盖；自定义间距仍优先。
+五套内置主题默认采用宽松正文，覆盖 `paper`、`working-paper`、`book`、`manual` 和 `handout`：行距 `0.82em`、段距 `1.12em`，标题、公式、图表、列表、参考文献与目录条目间距随 `densities.relaxed` 调整。需要较紧凑的正文时，可通过 `theme-with(theme, spacing: densities.normal)` 或 `densities.compact` 显式覆盖；自定义间距仍优先。
 
 `working-paper` 的 `options.front-matter-density` 单独控制封面容量。课程信息使用 `meta.course` 与通用 `meta.extra-lines`，不在公共包中固化学号或院系模型。升级后应检查长表、注记与章节引用。
 
-从旧版升级时，先运行安装脚本生成独立的 0.2.5 本地包，再把项目导入改为 `@local/personal-typst-kit:0.2.5` 并重新编译。旧版包目录保留，消费者文件不会由安装脚本自动修改。
+从旧版升级时，先运行安装脚本生成独立的 0.3.0 本地包，再把项目导入改为 `@local/personal-typst-kit:0.3.0` 并重新编译。旧版包目录保留，消费者文件不会由安装脚本自动修改。
 
 `handout` 的标题区默认使用 `options.title-style: "panel"`；需要更接近传统讲义的紧凑题头时，可切换为 `"compact"`。
 

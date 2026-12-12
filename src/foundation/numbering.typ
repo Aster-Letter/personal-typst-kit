@@ -1,5 +1,13 @@
 // Native Typst numbering presets. No hand-maintained upper bound.
 
+#let source-number(value) = {
+  assert(
+    (type(value) == str and value.trim() != "") or (type(value) == int and value > 0),
+    message: "source number must be a non-empty string or positive integer",
+  )
+  str(value)
+}
+
 #let cjk-paper-numbering(..numbers) = {
   let values = numbers.pos()
   let value = values.last()

@@ -1,3 +1,4 @@
+#import "../foundation/numbering.typ": source-number
 #import "../foundation/context.typ": active-theme
 
 #let align-content = align
@@ -18,69 +19,78 @@
   statement-state.final().labels.at(str(global), default: numbering("1", global))
 }
 
-#let statement(body, label, title: none) = figure(
-  kind: statement-kind,
-  supplement: label,
-  numbering: statement-numbering,
-  context {
-    let theme = active-theme.get()
-    assert(theme != none, message: "working-paper statements must be used inside a personal-typst-kit profile")
-    let heading-color = theme.colors.at("heading", default: theme.colors.accent)
-    let global = statement-counter.get().first()
-    let section-values = counter(heading).get()
-    let index = if section-values.len() > 0 { section-values.first() } else { 0 }
-    let section = if index == 0 { "" } else if in-appendix.get() {
-      numbering("A", index)
-    } else { str(index) }
-    // Fold over the preceding updates in this pass. Reading state outside this
-    // callback would require one extra layout pass for every new statement.
-    statement-state.update(previous => {
-      let local = if previous.section == section { previous.local + 1 } else { 1 }
-      let labels = previous.labels
-      let prefix = if section == "" { "" } else { section + "." }
-      labels.insert(str(global), prefix + str(local))
-      (section: section, local: local, labels: labels)
-    })
-    let rendered-number = statement-numbering(global)
-    align(left)[
-      #block(
+#let register-statement() = context {
+  let global = statement-counter.get().first()
+  let section-values = counter(heading).get()
+  let index = if section-values.len() > 0 { section-values.first() } else { 0 }
+  let section = if index == 0 { "" } else if in-appendix.get() {
+    numbering("A", index)
+  } else { str(index) }
+  statement-state.update(previous => {
+    let local = if previous.section == section { previous.local + 1 } else { 1 }
+    let labels = previous.labels
+    let prefix = if section == "" { "" } else { section + "." }
+    labels.insert(str(global), prefix + str(local))
+    (section: section, local: local, labels: labels)
+  })
+  statement-numbering(global)
+}
+
+#let statement(body, label, title: none, number: auto) = {
+  let automatic = number == auto
+  let fixed = if not automatic { source-number(number) }
+  figure(
+    // Fixed source labels must not step the section's automatic counter.
+    kind: if automatic { statement-kind } else { "personal-typst-kit-original-statement" },
+    supplement: label,
+    numbering: if automatic { statement-numbering } else { (..args) => fixed },
+    block(width: 100%, breakable: true, context {
+      let theme = active-theme.get()
+      assert(theme != none, message: "statements require a personal-typst-kit profile")
+      let heading-color = theme.colors.at("heading", default: theme.colors.accent)
+      set align(left)
+      block(
         width: 100%,
         inset: (left: 0.8em),
         stroke: (left: theme.spacing.line-width + theme.colors.line),
       )[
         #set par(first-line-indent: 0em)
         #text(font: theme.fonts.heading, weight: "semibold", fill: heading-color)[
-          #label #rendered-number
+          #label #if automatic { register-statement() } else { fixed }
           #if title != none [（#title）]
         ]
         #h(0.65em)
         #body
       ]
-    ]
-  },
-)
+    }),
+  )
+}
 
-#let theorem(body, title: none) = statement(body, [定理], title: title)
-#let lemma(body, title: none) = statement(body, [引理], title: title)
-#let proposition(body, title: none) = statement(body, [命题], title: title)
-#let definition(body, title: none) = statement(body, [定义], title: title)
+#let theorem(body, title: none, number: auto) = statement(body, [定理], title: title, number: number)
+#let lemma(body, title: none, number: auto) = statement(body, [引理], title: title, number: number)
+#let proposition(body, title: none, number: auto) = statement(body, [命题], title: title, number: number)
+#let definition(body, title: none, number: auto) = statement(body, [定义], title: title, number: number)
 
-#let proof(body, title: [证明]) = context {
+#let proof(body, title: [证明], breakable: true) = context {
   let theme = active-theme.get()
   assert(theme != none, message: "proof must be used inside a personal-typst-kit profile")
-  block(width: 100%, above: theme.spacing.block-gap, below: theme.spacing.block-gap)[
+  assert(type(breakable) == bool, message: "proof breakable must be bool")
+  block(width: 100%, above: theme.spacing.block-gap, below: theme.spacing.block-gap, breakable: breakable)[
     #set par(first-line-indent: 0em)
-    #text(font: theme.fonts.heading, weight: "semibold")[#title：]
-    #body
-    #align(right)[□]
+    #block(sticky: true, below: 0.8em)[
+      #text(font: theme.fonts.heading, weight: "semibold")[#title]
+    ]
+    #body#h(1fr)#box[□]
   ]
 }
 
-#let remark(body, title: [注]) = context {
+#let remark(body, title: [注], breakable: true) = context {
   let theme = active-theme.get()
   assert(theme != none, message: "remark must be used inside a personal-typst-kit profile")
+  assert(type(breakable) == bool, message: "remark breakable must be bool")
   block(
     width: 100%,
+    breakable: breakable,
     above: theme.spacing.block-gap,
     below: theme.spacing.block-gap,
     inset: (left: 0.8em),

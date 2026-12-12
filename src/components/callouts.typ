@@ -1,6 +1,10 @@
 #import "../foundation/context.typ": active-theme
+#import "../foundation/numbering.typ": source-number
 
-#let callout(body, kind: "note", title: none) = context {
+#let auto-kind = "personal-typst-kit-note"
+#let fixed-kind = "personal-typst-kit-source-note"
+
+#let render-callout(body, kind, title, breakable) = context {
   let theme = active-theme.get()
   assert(theme != none, message: "callout must be used inside a personal-typst-kit profile")
   let variants = (
@@ -13,20 +17,44 @@
   let variant = variants.at(kind)
   block(
     width: 100%,
+    breakable: breakable,
     inset: (left: 1em, right: 1em, top: 0.75em, bottom: 0.75em),
     fill: variant.fill,
     stroke: (left: 3pt + variant.color),
     radius: theme.spacing.radius,
   )[
     #set par(first-line-indent: 0em, justify: false)
-    #set text(size: 10pt)
-    #block(sticky: true, below: 0.35em)[
+    #set text(size: theme.type-scale.at("callout", default: 10pt))
+    #block(sticky: true, below: theme.spacing.at("callout-title-gap", default: 0.75em))[
       #text(font: theme.fonts.heading, weight: "bold", fill: variant.color)[
         #if title == none { variant.label } else { title }
       ]
     ]
     #body
   ]
+}
+
+#let callout(body, kind: "note", title: none, number: none, supplement: [注记], breakable: true) = {
+  assert(type(breakable) == bool, message: "callout breakable must be bool")
+  if number == none {
+    render-callout(body, kind, title, breakable)
+  } else {
+    let automatic = number == auto
+    let id = if automatic { auto-kind } else { fixed-kind }
+    let fixed = if not automatic { source-number(number) }
+    figure(
+      kind: id,
+      supplement: supplement,
+      outlined: false,
+      numbering: if automatic { "1" } else { (..args) => fixed },
+      block(width: 100%, breakable: breakable, context {
+        let label = if automatic { counter(figure.where(kind: id)).display("1") } else { fixed }
+        let heading = [#supplement #label#if title != none [（#title）]]
+        set align(left)
+        render-callout(body, kind, heading, breakable)
+      }),
+    )
+  }
 }
 
 #let source-quote(body, source: none) = context {

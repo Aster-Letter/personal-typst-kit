@@ -1,3 +1,4 @@
+#import "../foundation/numbering.typ": source-number
 #import "../foundation/context.typ": active-theme, special-heading-supplement
 
 #let code-block(body, title: none, language: none, breakable: auto) = context {
@@ -40,7 +41,7 @@
   )
 }
 
-#let cn-footnote(body) = footnote[#text(size: 9pt)[#body]]
+#let cn-footnote(body) = footnote(body)
 
 #let source-note(body, label: [资料说明]) = cn-footnote[
   #strong[#label：]#body
@@ -71,4 +72,11 @@
       supplement: special-heading-supplement,
     )[#label#marker：#title]
   }
+}
+
+#let source-equation(number, body) = {
+  let fixed = source-number(number)
+  assert(type(body) == content and body.func() == math.equation,
+    message: "source-equation expects a single math equation")
+  math.equation(block: true, supplement: [式], numbering: (..args) => [(#fixed)], body.body)
 }

@@ -10,14 +10,26 @@
   }
 }
 
-#let figure-image(source, caption: none, alt: none, width: 72%) = {
+#let caption-with-credit(caption, credit) = if credit == none {
+  caption
+} else {
+  context {
+    let theme = active-theme.get()
+    assert(theme != none, message: "image credits require a personal-typst-kit profile")
+    if caption != none { caption; linebreak() }
+    text(size: theme.type-scale.small, fill: theme.colors.muted, credit)
+  }
+}
+
+#let figure-image(source, caption: none, alt: none, width: 72%, credit: none) = {
   figure(
     render-image-source(source, width: width, alt: alt),
-    caption: caption,
+    kind: image,
+    caption: caption-with-credit(caption, credit),
   )
 }
 
-#let figure-grid(items, caption: none, columns: 2, gap: 1em) = context {
+#let grid-body(items, columns, gap) = context {
   let theme = active-theme.get()
   assert(theme != none, message: "figure-grid must be used inside a personal-typst-kit profile")
   assert(type(items) == array and items.len() > 0, message: "figure-grid items must be a non-empty array")
@@ -39,14 +51,14 @@
     ])
   }
   if target() == "html" {
-    figure(
-      cells.join([#v(0.6em)]),
-      caption: caption,
-    )
+    cells.join([#v(0.6em)])
   } else {
-    figure(
-      grid(columns: columns, gutter: gap, ..cells),
-      caption: caption,
-    )
+    grid(columns: columns, gutter: gap, ..cells)
   }
 }
+
+#let figure-grid(items, caption: none, columns: 2, gap: 1em, credit: none) = figure(
+  grid-body(items, columns, gap),
+  kind: image,
+  caption: caption-with-credit(caption, credit),
+)
